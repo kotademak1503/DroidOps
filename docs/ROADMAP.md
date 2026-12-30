@@ -6,7 +6,10 @@
 - [x] Public GitHub repository listing
 - [x] Public GitHub Actions run status view
 - [x] GitHub Pages deployment workflow
-- [ ] Verify first deployment on GitHub Pages
+- [x] Verify Web CI baseline
+- [x] Add GitHub Pages enablement to deployment workflow
+- [x] Add public workflow artifact metadata view
+- [ ] Verify first successful deployment on GitHub Pages
 
 ## Phase 2 — UI and application structure
 - [ ] Accessible reusable components and loading/error/empty states
