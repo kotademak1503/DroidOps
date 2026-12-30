@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1020"><meta name="description" content="DroidOps — web workspace untuk mengelola repository, GitHub Actions, artifact, dan kualitas kode.">
+  <title>DroidOps — Developer Workspace</title><link rel="stylesheet" href="web/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">D</span><span>DroidOps<small>DEVELOPER WORKSPACE</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav active" data-view="overview">◫ <span>Overview</span></button>
+    <button class="nav" data-view="repositories">⌘ <span>Repositories</span></button>
+    <button class="nav" data-view="actions">↗ <span>Actions & Builds</span></button>
+    <button class="nav" data-view="artifacts">▤ <span>Artifacts</span></button>
+    <button class="nav" data-view="inspector">⌕ <span>Code Inspector</span></button>
+    <div class="sidebar-bottom"><div class="status-dot"></div><span>Web workspace</span><span class="version">v0.2</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">DEVELOPMENT CONTROL CENTER</div><h1 id="page-title">Overview</h1></div><a class="github-link" href="https://github.com/kotademak1503/DroidOps" target="_blank" rel="noreferrer">GitHub ↗</a></header>
+    <section id="overview" class="view">
+      <div class="welcome"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Build smarter. Ship faster.</h2><p>Kelola proyek dan pantau pipeline GitHub dari satu dashboard.</p></div><div class="welcome-orb">D</div></div>
+      <div class="stats"><article class="stat"><span>REPOSITORIES</span><strong id="repo-count">—</strong><small>Public repositories</small></article><article class="stat"><span>WORKFLOW RUNS</span><strong id="run-count">—</strong><small>Recent activity</small></article><article class="stat"><span>SUCCESS RATE</span><strong id="success-rate">—</strong><small>Based on recent runs</small></article></div>
+      <div class="section-head"><div><div class="eyebrow">LIVE DATA</div><h2>Recent workflow activity</h2></div><button class="secondary" id="refresh">↻ Refresh</button></div>
+      <div class="panel"><div class="panel-head"><span>Repository</span><span>Workflow status</span><span>Updated</span></div><div id="activity" class="activity"><div class="empty">Memuat data GitHub…</div></div></div>
+    </section>
+    <section id="repositories" class="view hidden"><div class="section-head"><div><div class="eyebrow">SOURCE CONTROL</div><h2>Repositories</h2></div></div><div class="toolbar"><input id="owner" value="kotademak1503" aria-label="GitHub username"><button class="primary" id="load-repos">Load repositories</button></div><div id="repo-list" class="repo-grid"><div class="empty">Memuat repository publik…</div></div></section>
+    <section id="actions" class="view hidden"><div class="eyebrow">CONTINUOUS INTEGRATION</div><h2>Actions & Builds</h2><p class="muted">Pilih repository publik untuk melihat workflow run terbaru.</p><div class="toolbar"><input id="action-repo" placeholder="owner/repository"><button class="primary" id="load-actions">View runs</button></div><div id="run-list" class="panel"><div class="empty">Belum ada repository yang dipilih.</div></div></section>
+    <section id="artifacts" class="view hidden"><div class="eyebrow">BUILD OUTPUTS</div><h2>Artifacts</h2><div class="notice">Artifact akan ditampilkan setelah repository dan workflow dipilih. Unduhan mengikuti izin akses GitHub yang tersedia.</div></section>
+    <section id="inspector" class="view hidden"><div class="eyebrow">QUALITY & DIAGNOSTICS</div><h2>Code Inspector</h2><div class="notice">Modul pemeriksaan kode akan ditambahkan pada fase berikutnya. Fondasi web saat ini tidak mengirim source code ke layanan pihak ketiga.</div></section>
+    <footer>DroidOps <span>•</span> Web-first development workspace</footer>
+  </main>
+</div><script src="web/app.js"></script>
+</body></html>
