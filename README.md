@@ -31,5 +31,8 @@ Open `index.html` in a browser, or serve the repository root with any static web
 - Private repository access, workflow dispatch, artifact download requiring authorization, and AI provider calls require a backend with server-side secret storage and explicit user authorization.
 - See [SECURITY.md](SECURITY.md).
 
+## Deployment
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the one-time GitHub Pages setup.
+
 ## Roadmap
 See [docs/ROADMAP.md](docs/ROADMAP.md).
