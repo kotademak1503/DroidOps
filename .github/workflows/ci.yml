@@ -13,6 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Validate required web files
         run: |
           test -s index.html
@@ -21,8 +25,5 @@ jobs:
           test -s docs/ROADMAP.md
       - name: Check JavaScript syntax
         run: node --check web/app.js
-      - name: Check HTML references
-        run: |
-          grep -q 'web/styles.css' index.html
-          grep -q 'web/app.js' index.html
-          grep -q 'DroidOps' index.html
+      - name: Run web smoke tests
+        run: node --test tests/*.test.js
