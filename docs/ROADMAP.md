@@ -1,40 +1,41 @@
-# DroidOps Roadmap
+# DroidOps Web Roadmap
 
-## Phase 1 — Repository foundation
-- [x] Public repository and project documentation
-- [x] Android Gradle project skeleton
-- [x] Initial GitHub Actions CI
-- [x] Issue templates and contribution guidance
+## Phase 1 — Web foundation
+- [x] Convert product direction from Android app to browser-based web app
+- [x] Responsive dashboard shell and navigation
+- [x] Public GitHub repository listing
+- [x] Public GitHub Actions run status view
+- [x] GitHub Pages deployment workflow
+- [ ] Verify first deployment on GitHub Pages
 
-## Phase 2 — Application architecture
-- [ ] Compose app shell and navigation
-- [ ] MVVM and domain/data boundaries
-- [ ] Shared design system and dependency conventions
+## Phase 2 — UI and application structure
+- [ ] Accessible reusable components and loading/error/empty states
+- [ ] URL-based navigation and persistent user preferences
+- [ ] Responsive mobile and desktop polish
 
-## Phase 3 — GitHub integration
-- [ ] Authentication strategy and secure token storage
-- [ ] Repository listing and repository details
-- [ ] Permission-aware API error handling
+## Phase 3 — Secure GitHub integration
+- [ ] Backend service and secure OAuth flow
+- [ ] Session management, permission checks, and rate limiting
+- [ ] Private repository support without exposing tokens to the browser
 
 ## Phase 4 — Repository management
-- [ ] Branch and commit overview
-- [ ] File browser and repository activity
-- [ ] Project status dashboard
+- [ ] Branch, commit, and file browser
+- [ ] Repository activity and project dashboard
 
-## Phase 5 — GitHub Actions build engine
-- [ ] Workflow listing and run details
-- [ ] Build status refresh and history
-- [ ] Workflow dispatch where repository permissions allow
+## Phase 5 — Actions & build engine
+- [ ] Workflow history, run details, and logs
+- [ ] User-confirmed workflow dispatch where permitted
+- [ ] Build notifications
 
-## Phase 6 — APK management
+## Phase 6 — Artifact management
 - [ ] Artifact listing and metadata
-- [ ] Authorized artifact download
-- [ ] APK details and install handoff
+- [ ] Authorized artifact downloads
+- [ ] Expiration and storage information
 
 ## Phase 7 — Code Inspector
 - [ ] Repository file inspection
-- [ ] Static issue presentation
 - [ ] Dependency and configuration checks
+- [ ] Static issue presentation
 
 ## Phase 8 — Automated testing
 - [ ] Test result summaries
@@ -52,13 +53,13 @@
 - [ ] Approval gates for consequential actions
 
 ## Phase 11 — Security audit
-- [ ] Secret-handling review
-- [ ] Permission and dependency review
-- [ ] Threat model and remediation
+- [ ] Threat model and secret-handling review
+- [ ] Dependency and permission review
+- [ ] Remediation and security tests
 
-## Phase 12 — Final testing and release
-- [ ] Device and compatibility testing
-- [ ] Performance and accessibility review
-- [ ] Release signing and distribution documentation
+## Phase 12 — Web release
+- [ ] Cross-browser and responsive testing
+- [ ] Accessibility and performance review
+- [ ] Production deployment and operational documentation
 
-Phases may be adjusted as implementation findings emerge. A roadmap item is not considered complete until code and relevant tests are merged.
+A phase is complete only after implementation and relevant checks pass.
