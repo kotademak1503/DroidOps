@@ -30,3 +30,23 @@ test('responsive layout is present', () => {
 test('browser bundle contains no embedded GitHub token', () => {
   assert.doesNotMatch(js, /gh[pousr]_[A-Za-z0-9_]{20,}/);
 });
+
+test('navigation supports URL routing and browser history', () => {
+  assert.match(js, /location\.hash/);
+  assert.match(js, /history\.pushState/);
+  assert.match(js, /hashchange/);
+  assert.match(js, /popstate/);
+});
+test('workspace preferences are stored with a namespaced key', () => {
+  assert.match(js, /localStorage\.getItem\('droidops\.'/);
+  assert.match(js, /localStorage\.setItem\('droidops\.'/);
+});
+test('repository input is validated before API requests', () => {
+  assert.match(js, /function validRepo/);
+  assert.match(js, /if \(!validRepo\(repo\)\)/);
+});
+test('navigation has accessible labels and a skip link', () => {
+  assert.match(html, /class="skip-link"/);
+  assert.match(html, /aria-label="Navigasi utama"/);
+  assert.match(html, /aria-current="page"/);
+});
