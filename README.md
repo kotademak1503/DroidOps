@@ -1,65 +1,35 @@
 # DroidOps
 
-**DroidOps** is an Android-first workspace for managing development projects, GitHub repositories, CI builds, APK artifacts, code quality checks, and AI-assisted troubleshooting from one place.
+**DroidOps** is a web-first developer workspace for managing GitHub repositories, monitoring Actions workflows, reviewing build artifacts, and organizing code-quality work from a browser.
 
-> Status: Phase 1 — repository foundation. Features are delivered incrementally; this repository does not yet claim the planned integrations are implemented.
+> **Platform decision:** Web application only. DroidOps does not produce or distribute an Android APK.
 
-## Product goals
+## Web experience
+- Responsive dashboard for mobile and desktop browsers.
+- Browse public repositories by GitHub username.
+- View recent GitHub Actions runs and statuses for public repositories.
+- Planned modules for artifact management, code inspection, test diagnostics, AI assistance, and automation.
 
-- Connect and inspect GitHub repositories securely.
-- Monitor GitHub Actions workflows and build results.
-- Browse and retrieve APK artifacts produced by authorized workflows.
-- Run project checks and surface actionable diagnostics.
-- Provide an AI-assisted workspace with explicit user control.
-- Automate repeatable development tasks with transparent execution history.
+## Technology
+- Semantic HTML, CSS, and vanilla JavaScript for the lightweight web client.
+- GitHub REST API for public, read-only repository and workflow data.
+- GitHub Actions + GitHub Pages for continuous deployment.
+- Future private-repository access and write operations must use a secure backend; never put a GitHub personal access token in browser code.
 
-## Planned technology
+## Run locally
+Open `index.html` in a browser, or serve the repository root with any static web server.
 
-- Kotlin, Jetpack Compose, Material 3
-- MVVM with Clean Architecture boundaries
-- Room, DataStore, WorkManager
-- GitHub REST API and GitHub Actions
-- Coroutines and StateFlow
-- Minimum Android version: API 26 (Android 8.0)
-
-## Repository structure
-
-```text
-app/                 Android application entry point
-core/common/         Shared primitives and utilities
-core/design/         Design system
-core/network/        Network infrastructure
-core/database/       Local persistence
-feature/dashboard/   Project overview
-feature/github/      Repository integration
-feature/builder/     Workflow and artifact management
-feature/inspector/   Code and quality inspection
-docs/                Architecture and project documentation
-.github/             CI and contribution templates
-```
-
-## Build
-
-The project is built in GitHub Actions. Open **Actions → Android CI** to see build and test results. A debug APK is uploaded when the workflow succeeds.
-
-For local builds, use a compatible JDK 17 and Android SDK, then run:
-
-```bash
-gradle assembleDebug
-gradle testDebugUnitTest
-```
+## Deploy
+1. Open **Settings → Pages** in the GitHub repository.
+2. Set **Build and deployment → Source** to **GitHub Actions**.
+3. Push to `main` or run **Deploy DroidOps Web** from the Actions tab.
+4. After deployment, open the Pages URL shown in the workflow.
 
 ## Security
-
-- Never commit GitHub tokens, API keys, signing keys, or personal credentials.
-- Use the minimum GitHub permissions needed for each operation.
-- Do not send repository contents or secrets to AI services without explicit user consent.
-- See [SECURITY.md](SECURITY.md) for reporting guidance.
+- The current browser client uses unauthenticated public GitHub API endpoints only.
+- Do not paste tokens into the page or commit credentials.
+- Private repository access, workflow dispatch, artifact download requiring authorization, and AI provider calls require a backend with server-side secret storage and explicit user authorization.
+- See [SECURITY.md](SECURITY.md).
 
 ## Roadmap
-
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the staged delivery plan.
-
-## License
-
-Distributed under the MIT License. See [LICENSE](LICENSE).
+See [docs/ROADMAP.md](docs/ROADMAP.md).
