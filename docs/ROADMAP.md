@@ -12,9 +12,12 @@
 - [ ] Verify first successful deployment on GitHub Pages
 
 ## Phase 2 — UI and application structure
-- [ ] Accessible reusable components and loading/error/empty states
-- [ ] URL-based navigation and persistent user preferences
-- [ ] Responsive mobile and desktop polish
+- [x] Accessible navigation, skip link, and keyboard-friendly controls
+- [x] URL hash navigation with browser back/forward support
+- [x] Persistent non-sensitive workspace preferences (username and repository fields)
+- [x] Consistent loading, error, and empty states
+- [x] Responsive mobile bottom navigation and desktop sidebar
+- [ ] Manual browser verification on mobile and desktop
 
 ## Phase 3 — Secure GitHub integration
 - [ ] Backend service and secure OAuth flow
