@@ -21,8 +21,8 @@ test('GitHub public API views are wired', () => {
 });
 test('untrusted API text is escaped before rendering', () => {
   assert.match(js, /function escapeHtml/);
-  assert.match(js, /escapeHtml\(a\.name\)/);
-  assert.match(js, /escapeHtml\(r\.name/);
+  assert.match(js, /escapeHtml\(repo\.name\)/);
+  assert.match(js, /escapeHtml\(run\.name/);\n  assert.match(js, /escapeHtml\(artifact\.name\)/);
 });
 test('responsive layout is present', () => {
   assert.match(css, /@media\(max-width:760px\)/);
