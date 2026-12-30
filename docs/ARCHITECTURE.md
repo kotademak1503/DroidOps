@@ -1,20 +1,23 @@
-# Architecture
+# DroidOps Web Architecture
 
-DroidOps uses a modular Android architecture with clear boundaries:
+## Platform
+DroidOps is a responsive browser application. Android/Kotlin/Gradle and APK packaging are not part of the product.
 
-- **app**: application startup and top-level navigation.
-- **feature/**: user-facing feature modules; UI and presentation state.
-- **core/common**: shared types and small cross-cutting utilities.
-- **core/design**: theme, typography, reusable Compose components.
-- **core/network**: HTTP client and API transport.
-- **core/database**: Room database and local data sources.
+## Current frontend
+- `index.html`: application shell and view containers.
+- `web/styles.css`: responsive dark design system.
+- `web/app.js`: navigation and public GitHub REST API client.
 
-Feature modules should depend on core abstractions rather than each other. Domain logic should remain independent of Android UI. Data access should be exposed through repository interfaces where this reduces coupling.
+## Planned architecture
+- **Web client:** responsive UI, accessible components, route/view state.
+- **Backend API:** authenticated GitHub operations, authorization checks, rate limiting, audit records.
+- **Integration layer:** GitHub REST API and Actions.
+- **Persistence:** user preferences and project metadata; server database only when multi-user features require it.
+- **AI gateway:** opt-in context selection, redaction, provider routing, and server-side key storage.
 
-## Security principles
-
-- Keep credentials out of source control.
-- Request only the scopes needed for an operation.
-- Treat repository content and remote API responses as untrusted input.
-- Require user confirmation for actions that change remote repositories or trigger workflows.
-- Redact tokens and sensitive values from diagnostics.
+## Security boundaries
+- Never embed GitHub tokens or AI keys in static assets.
+- Browser-only public endpoints are read-only and subject to GitHub API rate limits.
+- Private repository access and state-changing operations must go through a backend.
+- Confirm consequential actions such as workflow dispatch before execution.
+- Treat repository contents and API responses as untrusted input; escape displayed text.
