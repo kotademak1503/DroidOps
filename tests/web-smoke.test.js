@@ -62,8 +62,8 @@ test('repository browser validates inputs and escapes content through DOM text A
   assert.ok(browser.includes('function validRepository'));
   assert.ok(browser.includes('function validBranch'));
   assert.ok(browser.includes('textContent'));
-  assert.ok(browser.includes('/branches?per_page=100'));
-  assert.ok(browser.includes('/commits'));
+  assert.ok(browser.includes("repoPath('/branches')"));
+  assert.ok(browser.includes("request('/commits'"));
   assert.ok(browser.includes('/contents'));
   assert.ok(browser.includes('file.size > 65536'));
 });
