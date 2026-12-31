@@ -39,9 +39,11 @@
 - [ ] Repository activity and project dashboard
 
 ## Phase 5 — Actions & build engine
-- [ ] Workflow history, run details, and logs
-- [ ] User-confirmed workflow dispatch where permitted
-- [ ] Build notifications
+- [x] Workflow history with recent run status
+- [x] Workflow run details, job summaries, and step status
+- [x] Link to complete workflow logs in GitHub
+- [x] Opt-in browser notifications for completed builds after refresh
+- [ ] User-confirmed workflow dispatch through authenticated local backend (deferred; public API cannot securely dispatch)
 
 ## Phase 6 — Artifact management
 - [ ] Artifact listing and metadata
