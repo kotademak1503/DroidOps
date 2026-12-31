@@ -126,7 +126,7 @@ async function loadArtifacts(repo) {
       const run = artifact.workflow_run?.id ? 'Run #' + artifact.workflow_run.id : 'Workflow artifact';
       const branch = artifact.workflow_run?.head_branch || '';
       const download = session.authenticated && !expired
-        ? '<button class="secondary artifact-download" type="button" data-artifact-id="' + Number(artifact.id) + '" data-artifact-name="' + escapeHtml(artifact.name) + '">Download ZIP</button>'
+        ? '<a class="secondary artifact-download" href="/api/github/repos/' + repo.split('/').map(encodeURIComponent).join('/') + '/actions/artifacts/' + Number(artifact.id) + '">Download ZIP</a>'
         : '<span class="repo-meta">' + (expired ? 'Expired' : 'Login localhost untuk unduh') + '</span>';
       return '<div class="artifact-row"><div><strong>' + escapeHtml(artifact.name || 'Artifact') + '</strong><small class="repo-meta">' + escapeHtml(run + (branch ? ' · ' + branch : '')) + '</small></div><span class="repo-meta">' + size + '</span><span class="repo-meta"><small>Dibuat: ' + created + '</small><small>Berakhir: ' + expires + '</small></span><span>' + download + '</span></div>';
     }).join('');
@@ -134,31 +134,6 @@ async function loadArtifacts(repo) {
       (rows || '<div class="empty">Tidak ada artifact untuk repository ini.</div>') +
       '<div class="artifact-footer">' + Number(data.total_count ?? artifacts.length) + ' artifact · ' + (session.authenticated ? 'Sesi lokal terautentikasi; unduhan tersedia untuk artifact aktif.' : 'Metadata publik. Login pada localhost untuk mengunduh secara aman.') + '</div>';
   } catch (error) { setMessage('#artifact-list', error.message); }
-}
-async function downloadArtifact(artifactId, name) {
-  const repo = $('#artifact-repo').value.trim();
-  if (!validRepo(repo) || !Number.isSafeInteger(artifactId) || artifactId <= 0) return;
-  const button = document.querySelector('[data-artifact-id="' + artifactId + '"]');
-  if (button) { button.disabled = true; button.textContent = 'Downloading…'; }
-  try {
-    const url = '/api/github/repos/' + repo.split('/').map(encodeURIComponent).join('/') + '/actions/artifacts/' + artifactId;
-    const response = await fetch(url, { credentials:'same-origin' });
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.error || 'Unduhan gagal (' + response.status + ').');
-    }
-    const blob = await response.blob();
-    const objectUrl = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = objectUrl;
-    anchor.download = (String(name || 'artifact').replace(/[^A-Za-z0-9_.-]/g, '_').slice(0,80) || 'artifact') + '.zip';
-    document.body.append(anchor); anchor.click(); anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000);
-    if (button) button.textContent = 'Downloaded';
-  } catch (error) {
-    if (button) { button.disabled = false; button.textContent = 'Retry download'; }
-    $('#artifact-list').insertAdjacentHTML('afterbegin', '<div class="empty" role="alert">' + escapeHtml(error.message) + '</div>');
-  }
 }
 
 async function enableNotifications() {
@@ -176,7 +151,6 @@ $('#load-repos').addEventListener('click', loadRepos);
 $('#load-actions').addEventListener('click', () => { runBaselineReady = false; loadRuns($('#action-repo').value.trim()); });
 $('#refresh').addEventListener('click', () => loadRuns('kotademak1503/DroidOps'));
 $('#load-artifacts').addEventListener('click', () => loadArtifacts($('#artifact-repo').value.trim()));
-$('#artifact-list').addEventListener('click', (event) => { const button = event.target.closest('[data-artifact-id]'); if (button) downloadArtifact(Number(button.dataset.artifactId), button.dataset.artifactName); });
 $('#notifications-toggle').addEventListener('click', async () => {
   if (notificationEnabled) { notificationEnabled = false; storage.set('buildNotifications', 'false'); $('#notifications-toggle').setAttribute('aria-pressed', 'false'); $('#notifications-toggle').textContent = 'Aktifkan notifikasi build'; $('#notification-status').textContent = 'Notifikasi nonaktif.'; }
   else await enableNotifications();
