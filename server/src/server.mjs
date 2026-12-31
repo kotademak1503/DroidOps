@@ -78,6 +78,15 @@ export function createDroidOpsServer({ env = process.env, fetchImpl = fetch, ses
         return redirect(res, appOrigin, { 'set-cookie':sessionCookie(sid) });
       } catch { return json(res, 502, { error:'Tidak dapat menghubungi GitHub. Coba lagi nanti.' }); }
     }
+    if (req.method === 'GET' && /^\\/api\\/github\\/repos\\/[^/]+\\/[^/]+$/.test(url.pathname)) {
+      if (!session?.accessToken) return json(res, 401, { error:'Autentikasi GitHub diperlukan.' });
+      const [owner, name] = url.pathname.slice('/api/github/repos/'.length).split('/').map((part) => { try { return decodeURIComponent(part); } catch { return ''; } });
+      if (!validRepoPart(owner || '') || !validRepoPart(name || '')) return json(res, 400, { error:'Repository tidak valid.' });
+      try {
+        const repo = await github(session, '/repos/' + owner + '/' + name);
+        return json(res, 200, { id:repo.id, name:repo.name, full_name:repo.full_name, private:Boolean(repo.private), description:repo.description || '', html_url:repo.html_url, updated_at:repo.updated_at, stargazers_count:repo.stargazers_count, forks_count:repo.forks_count, open_issues_count:repo.open_issues_count, language:repo.language, default_branch:repo.default_branch });
+      } catch (error) { return json(res, error.message.includes('tidak ditemukan') ? 404 : error.message.includes('membatasi') ? 429 : 502, { error:error.message }); }
+    }
     if (req.method === 'GET' && url.pathname.startsWith('/api/github/repos/')) {
       if (!session?.accessToken) return json(res, 401, { error:'Autentikasi GitHub diperlukan.' });
       const parts = url.pathname.slice('/api/github/repos/'.length).split('/').map((part) => { try { return decodeURIComponent(part); } catch { return ''; } });
