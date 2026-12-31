@@ -167,5 +167,7 @@ test('artifact download validates artifact ID before calling GitHub', async () =
   await withServer(async (base) => {
     const response = await fetch(base + '/api/github/repos/acme/private-repo/actions/artifacts/not-a-number', { headers:{ cookie:'droidops.sid=local-session' } });
     assert.equal(response.status, 400);
+    const unsafe = await fetch(base + '/api/github/repos/acme/private-repo/actions/artifacts/999999999999999999999999', { headers:{ cookie:'droidops.sid=local-session' } });
+    assert.equal(unsafe.status, 400);
   }, { sessions, fetchImpl: async () => { throw new Error('Must not call GitHub'); } });
 });
