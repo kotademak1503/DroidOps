@@ -38,11 +38,8 @@
       const session = sessionResponse?.ok ? await sessionResponse.json().catch(() => ({ authenticated:false })) : { authenticated:false };
       let metadata, branches, commits;
       if (session.authenticated) {
-        const repos = await get('/api/github/repos');
-        metadata = repos.find((item) => item.full_name.toLowerCase() === fullName.toLowerCase());
-        if (!metadata) throw new Error('Repository tidak ada dalam daftar akun GitHub yang terhubung.');
         const base = '/api/github/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(name);
-        [branches, commits] = await Promise.all([get(base + '/branches'), get(base + '/commits')]);
+        [metadata, branches, commits] = await Promise.all([get(base), get(base + '/branches'), get(base + '/commits')]);
       } else {
         metadata = await get(publicApi + '/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(name));
         [branches, commits] = await Promise.all([
