@@ -27,7 +27,7 @@
 - [ ] Persistent shared session store for production
 - [ ] Least-privilege GitHub App authorization
 - [ ] Deploy backend to a separate HTTPS host
-- [ ] Connect frontend login/session UI to backend
+- [x] Connect frontend login/session UI to backend (localhost)
 - [ ] Verify private repository access end to end
 
 ## Phase 4 — Repository management
