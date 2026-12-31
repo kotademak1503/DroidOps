@@ -35,10 +35,10 @@
 - [x] Recent commit list with commit summary and author
 - [x] File and directory browser with safe text preview
 - [x] Input validation, DOM text rendering, and preview size limit
-- [ ] Authenticated private-repository browser via local backend
-- [ ] Repository activity and project dashboard
+- [x] Authenticated private-repository browser via local backend (localhost OAuth; read-only)
+- [x] Repository activity and project dashboard (stats, branches, recent commits)
 
-## Phase 5 — Actions & build engine
+- [ ] Manual end-to-end OAuth verification with the user's GitHub OAuth App\n\n## Phase 5 — Actions & build engine
 - [x] Workflow history with recent run status
 - [x] Workflow run details, job summaries, and step status
 - [x] Link to complete workflow logs in GitHub

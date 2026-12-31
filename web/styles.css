@@ -38,3 +38,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .step-list li{padding-left:4px}
 .step-list li span:last-child{float:right;margin-left:10px}
 @media(max-width:760px){.workflow-row{grid-template-columns:1fr auto;gap:8px}.workflow-row>span:nth-child(3){display:none}.run-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Phase 4 completion: localhost auth and repository activity dashboard */
+.auth-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.activity-dashboard{margin-top:28px;padding-top:8px;border-top:1px solid var(--line)}
+.activity-dashboard .section-head{gap:12px}
+.activity-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0}
+.activity-stats .repo-meta{grid-column:1/-1;padding:4px 2px}
+.activity-dashboard .activity-row{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.activity-dashboard .activity-row strong{overflow-wrap:anywhere;line-height:1.45}
+@media(max-width:760px){.auth-toolbar{align-items:flex-start;flex-direction:column}.activity-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.activity-dashboard .section-head{align-items:flex-start;flex-direction:column}}

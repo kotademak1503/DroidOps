@@ -1,37 +1,37 @@
-# Secure GitHub integration — Phase 3
+# Secure GitHub integration — local development
 
-## What this phase adds
-- A Node.js backend starter under `server/`.
-- Server-side GitHub OAuth authorization-code exchange.
-- Random OAuth state validation to protect the callback against login CSRF.
-- HttpOnly, SameSite=Lax session cookie; GitHub access tokens remain server-side.
-- Authenticated, read-only private/public repository proxy at `GET /api/github/repos`.
-- Basic per-IP request throttling and same-origin logout validation.
-- No workflow dispatch, repository writes, artifact downloads, or AI calls in this phase.
+## Local architecture
+- Node.js serves the static dashboard and API from one origin: `http://localhost:8787`.
+- The server binds only to `127.0.0.1`; other devices on the Wi-Fi network cannot connect to it.
+- GitHub OAuth authorization-code exchange happens on the backend.
+- OAuth state is validated; the session cookie is HttpOnly and SameSite=Lax.
+- GitHub access tokens stay in the server-side in-memory session. They are never sent to browser JavaScript or localStorage.
+- Read-only private repository endpoints expose branch, commit, and file metadata/content to the authenticated local dashboard.
+- Repository path, branch, and file path inputs are validated. File previews remain limited to 64 KB in the browser.
+- The backend applies basic per-IP request throttling and same-origin logout validation.
 
 ## Local setup
 1. Create a GitHub OAuth App in GitHub Developer Settings.
-2. Set its callback URL to the exact value in `GITHUB_CALLBACK_URL`.
-3. Copy `server/.env.example` to `server/.env` and fill in the OAuth client ID, client secret, a random session secret of at least 32 characters, and the frontend origin.
-4. Run `cd server && npm start` with the environment variables loaded.
-5. Run tests with `cd server && npm test`.
+2. Set its callback URL to exactly `http://localhost:8787/auth/github/callback`.
+3. Copy `server/.env.example` to `server/.env`.
+4. Fill `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and a random `SESSION_SECRET` of at least 32 characters. Keep `APP_ORIGIN=http://localhost:8787`.
+5. From the `server` directory, run `node --env-file=.env src/server.mjs`.
+6. Open `http://localhost:8787`, select Login GitHub, approve the OAuth request, then browse a repository the account can access.
+7. Run backend tests with `npm test`.
 
-Never put the OAuth client secret or GitHub access token in `web/`, `index.html`, browser local storage, or a public repository.
-
-## Important deployment boundary
-The current starter intentionally uses in-memory sessions for local development. It refuses to start in production until a persistent, shared session store is implemented and configured. Do not remove this guard to make deployment appear successful: memory sessions are lost on restart and are not safe for multi-instance production.
-
-GitHub Pages only hosts static files; it cannot host this Node backend. A separate HTTPS backend host and persistent session store are required. The frontend is not yet connected to the OAuth API. These are explicit remaining Phase 3 tasks.
-
-## OAuth permissions
-The starter requests `read:user repo` so it can list private repositories. GitHub OAuth App's `repo` scope is broader than read-only repository access. The API proxy exposed here only performs GET requests, but the token itself has broader scope. For production, prefer a GitHub App configured with least-privilege read-only repository permissions before enabling private-repository access.
+Never place OAuth client secrets or access tokens in `web/`, `index.html`, browser storage, or a public repository. Never commit `server/.env`.
 
 ## API
 - `GET /api/health` — health status.
 - `GET /api/session` — authenticated flag and minimal user profile.
-- `GET /auth/github` — begin OAuth.
-- `GET /auth/github/callback` — validate state, exchange code, create server session.
+- `GET /auth/github` and `GET /auth/github/callback` — OAuth login.
 - `GET /api/github/repos` — authenticated repository metadata.
+- `GET /api/github/repos/:owner/:repo/branches` — authenticated branch list.
+- `GET /api/github/repos/:owner/:repo/commits?sha=:branch` — recent commits.
+- `GET /api/github/repos/:owner/:repo/contents/:path?ref=:branch` — repository contents.
 - `POST /auth/logout` — same-origin logout.
 
-All responses containing session state use `Cache-Control: no-store`. Error responses do not return upstream tokens or raw provider errors.
+The proxy is read-only. It does not dispatch workflows, write repository contents, or download artifacts.
+
+## Important limitations
+This is a localhost development integration, not a production deployment. Sessions are in-memory and disappear when the server restarts. The server deliberately refuses `NODE_ENV=production` until a persistent session store is implemented. The OAuth `repo` scope is broader than the read-only operations exposed here; a production release should use a least-privilege GitHub App. Do not expose the local server to a public network or reverse proxy.

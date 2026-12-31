@@ -34,7 +34,7 @@
         <input id="browser-branch" aria-label="Branch name" placeholder="Branch (default)">
         <button class="primary" id="browse-repo">Open repository</button>
       </div>
-      <div id="repo-browser-status" class="muted" role="status">Pilih repository publik untuk melihat branch, commit, dan file.</div>
+      <div class="auth-toolbar"><span id="github-auth-status" class="muted" role="status">Memeriksa sesi lokal…</span><button class="secondary" id="github-auth-toggle" type="button">Login GitHub</button></div><div id="repo-browser-status" class="muted" role="status">Pilih repository. Login diperlukan untuk repository privat.</div>
       <div class="repo-browser-grid">
         <div><h3>Branches</h3><div id="branch-list" class="activity"><div class="empty">Belum dimuat.</div></div></div>
         <div><h3>Recent commits</h3><div id="commit-list" class="activity"><div class="empty">Belum dimuat.</div></div></div>
@@ -43,6 +43,7 @@
       <div id="file-path" class="repo-meta">/</div>
       <div id="file-list" class="activity"><div class="empty">Belum dimuat.</div></div>
       <pre id="file-preview" class="file-preview" aria-label="File preview">Pilih file untuk melihat isinya.</pre>
+      <section class="activity-dashboard" aria-labelledby="repo-activity-title"><div class="section-head"><div><div class="eyebrow">PROJECT INSIGHTS</div><h3 id="repo-activity-title">Repository activity & project dashboard</h3></div><button class="secondary" id="load-repo-activity" type="button">Refresh activity</button></div><div class="toolbar"><input id="activity-repo" value="kotademak1503/DroidOps" aria-label="Repository activity target" placeholder="owner/repository"><button class="primary" id="open-repo-activity" type="button">Analyze repository</button></div><div id="repo-activity-status" class="muted" role="status">Ringkasan statistik, branch, dan commit terbaru.</div><div id="repo-activity-stats" class="stats activity-stats"><article class="stat"><span>STARS</span><strong>—</strong></article><article class="stat"><span>FORKS</span><strong>—</strong></article><article class="stat"><span>BRANCHES</span><strong>—</strong></article><article class="stat"><span>OPEN ISSUES</span><strong>—</strong></article></div><div class="repo-browser-grid"><div><h3>Branch summary</h3><div id="activity-branches" class="activity"><div class="empty">Belum dimuat.</div></div></div><div><h3>Recent changes</h3><div id="activity-commits" class="activity"><div class="empty">Belum dimuat.</div></div></div></div></section>
     </section>
   </section>
     <section id="actions" class="view hidden" aria-labelledby="page-title"><div class="eyebrow">CONTINUOUS INTEGRATION</div><h2>Actions & Builds</h2><p class="muted">Pilih repository publik untuk melihat workflow run terbaru.</p><div class="toolbar"><input id="action-repo" placeholder="owner/repository" aria-label="Repository for workflow runs" autocomplete="off"><button class="primary" id="load-actions">View runs</button></div><div class="actions-tools"><button class="secondary" id="notifications-toggle" type="button" aria-pressed="false">Aktifkan notifikasi build</button><span id="notification-status" class="muted" role="status">Notifikasi nonaktif.</span></div><div id="run-list" class="panel"><div class="empty">Belum ada repository yang dipilih.</div></div><section id="run-detail" class="panel run-detail hidden" aria-live="polite" aria-labelledby="run-detail-title"><div class="section-head"><h3 id="run-detail-title">Workflow details</h3><button class="secondary" id="close-run-detail" type="button">Tutup</button></div><div id="run-detail-content" class="empty">Pilih workflow untuk melihat detail.</div></section></section>
@@ -50,5 +51,5 @@
     <section id="inspector" class="view hidden" aria-labelledby="page-title"><div class="eyebrow">QUALITY & DIAGNOSTICS</div><h2>Code Inspector</h2><div class="notice">Modul pemeriksaan kode akan ditambahkan pada fase berikutnya. Fondasi web saat ini tidak mengirim source code ke layanan pihak ketiga.</div></section>
     <footer>DroidOps <span>•</span> Web-first development workspace</footer>
   </main>
-</div><script src="web/app.js"></script><script src="web/repo-browser.js"></script>
+</div><script src="web/app.js"></script><script src="web/repo-browser.js"></script><script src="web/repo-activity.js"></script>
 </body></html>

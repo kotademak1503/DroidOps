@@ -27,6 +27,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check web/app.js
+          node --check web/repo-browser.js
+          node --check web/repo-activity.js
           node --check server/src/server.mjs
       - name: Run web smoke tests
         run: node --test tests/*.test.js

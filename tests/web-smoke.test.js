@@ -62,8 +62,8 @@ test('repository browser validates inputs and escapes content through DOM text A
   assert.ok(browser.includes('function validRepository'));
   assert.ok(browser.includes('function validBranch'));
   assert.ok(browser.includes('textContent'));
-  assert.ok(browser.includes('/branches?per_page=100'));
-  assert.ok(browser.includes('/commits'));
+  assert.ok(browser.includes("repoPath('/branches')"));
+  assert.ok(browser.includes("request('/commits'"));
   assert.ok(browser.includes('/contents'));
   assert.ok(browser.includes('file.size > 65536'));
 });
@@ -82,4 +82,23 @@ test('workflow details safely escape GitHub-provided job and step text', () => {
   assert.ok(js.includes('escapeHtml(job.name'));
   assert.ok(js.includes('escapeHtml(step.name'));
   assert.ok(js.includes('data-run-id'));
+});
+
+test('Phase 4 private repository and activity dashboard are wired', () => {
+  const browser = fs.readFileSync('web/repo-browser.js', 'utf8');
+  const activity = fs.readFileSync('web/repo-activity.js', 'utf8');
+  assert.ok(html.includes('id="github-auth-toggle"'));
+  assert.ok(html.includes('id="repo-activity-stats"'));
+  assert.ok(html.includes('src="web/repo-activity.js"'));
+  assert.ok(browser.includes('/api/github/repos/'));
+  assert.ok(browser.includes('/api/session'));
+  assert.ok(browser.includes('/auth/logout'));
+  assert.ok(activity.includes('/api/github/repos'));
+  assert.ok(activity.includes('stargazers_count'));
+  assert.ok(activity.includes('default_branch'));
+});
+test('private repository integration never stores GitHub tokens in browser storage', () => {
+  const browser = fs.readFileSync('web/repo-browser.js', 'utf8');
+  assert.equal(/localStorage\.(?:getItem|setItem).*token/i.test(browser), false);
+  assert.ok(browser.includes("credentials:'same-origin'"));
 });
