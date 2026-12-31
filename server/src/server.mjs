@@ -1,4 +1,6 @@
 import http from 'node:http';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -77,6 +79,38 @@ export function createDroidOpsServer({ env = process.env, fetchImpl = fetch, ses
         session.accessToken = tokenData.access_token; session.user = { login:user.login, avatar_url:user.avatar_url || null };
         return redirect(res, appOrigin, { 'set-cookie':sessionCookie(sid) });
       } catch { return json(res, 502, { error:'Tidak dapat menghubungi GitHub. Coba lagi nanti.' }); }
+    }
+    if (req.method === 'GET' && url.pathname.startsWith('/api/github/repos/')) {
+      const parts = url.pathname.slice('/api/github/repos/'.length).split('/').map((part) => { try { return decodeURIComponent(part); } catch { return ''; } });
+      const [owner, name, area, resource, artifactId] = parts;
+      if (area === 'actions' && resource === 'artifacts' && (parts.length === 4 || parts.length === 5)) {
+        if (!session?.accessToken) return json(res, 401, { error:'Login GitHub diperlukan untuk mengakses artifact.' });
+        if (!validRepoPart(owner || '') || !validRepoPart(name || '') || (parts.length === 5 && !/^\\d+$/.test(artifactId || ''))) return json(res, 400, { error:'Parameter artifact tidak valid.' });
+        if (parts.length === 4) {
+          const page = Number(url.searchParams.get('page') || 1);
+          if (!Number.isSafeInteger(page) || page < 1 || page > 100) return json(res, 400, { error:'Nomor halaman artifact tidak valid.' });
+          try {
+            const response = await github(session, '/repos/' + owner + '/' + name + '/actions/artifacts?per_page=100&page=' + page);
+            const artifacts = (response.artifacts || []).map((item) => ({
+              id:item.id, name:item.name, size_in_bytes:item.size_in_bytes, expired:Boolean(item.expired),
+              created_at:item.created_at, updated_at:item.updated_at, expires_at:item.expires_at,
+              workflow_run:{ id:item.workflow_run?.id || null, head_branch:item.workflow_run?.head_branch || null, head_sha:item.workflow_run?.head_sha || null }
+            }));
+            return json(res, 200, { total_count:response.total_count || artifacts.length, artifacts });
+          } catch (error) { return json(res, error.message.includes('tidak ditemukan') ? 404 : error.message.includes('membatasi') ? 429 : 502, { error:error.message }); }
+        }
+        if (req.method !== 'GET') return json(res, 405, { error:'Method tidak diizinkan.' });
+        try {
+          const response = await fetchImpl('https://api.github.com/repos/' + owner + '/' + name + '/actions/artifacts/' + artifactId + '/zip', {
+            headers:{ accept:'application/vnd.github+json', authorization:'Bearer ' + session.accessToken, 'x-github-api-version':'2022-11-28' },
+            redirect:'follow'
+          });
+          if (!response.ok || !response.body) return json(res, response.status === 404 ? 404 : response.status === 410 ? 410 : 502, { error:response.status === 410 ? 'Artifact sudah kedaluwarsa.' : 'Unduhan artifact gagal atau tidak tersedia.' });
+          res.writeHead(200, { 'content-type':'application/zip', 'content-disposition':'attachment; filename="droidops-artifact-' + artifactId + '.zip"', 'cache-control':'no-store', 'x-content-type-options':'nosniff' });
+          try { await pipeline(Readable.fromWeb(response.body), res); } catch { if (!res.headersSent) json(res, 502, { error:'Aliran unduhan terputus.' }); else res.destroy(); }
+          return;
+        } catch { return json(res, 502, { error:'Tidak dapat mengunduh artifact dari GitHub.' }); }
+      }
     }
     if (req.method === 'GET' && url.pathname.startsWith('/api/github/repos/') && url.pathname.slice('/api/github/repos/'.length).split('/').length === 2) {
       if (!session?.accessToken) return json(res, 401, { error:'Autentikasi GitHub diperlukan.' });
