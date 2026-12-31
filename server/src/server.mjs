@@ -17,7 +17,7 @@ const staticFile = async (pathname, res) => {
   let decoded;
   try { decoded = decodeURIComponent(requested); } catch { return false; }
   if (decoded.includes('\\0') || decoded.split('/').some((part) => part === '..')) return false;
-  if (decoded !== '/index.html' && !/^\\/web\\/[A-Za-z0-9_.-]+\\.(?:js|css|svg|png|ico)$/.test(decoded)) return false;
+  if (decoded !== '/index.html' && !(decoded.startsWith('/web/') && !decoded.slice(5).includes('/') && /\.(?:js|css|svg|png|ico)$/.test(decoded))) return false;
   const file = path.resolve(ROOT, '.' + decoded);
   if (!file.startsWith(ROOT + path.sep) && file !== path.join(ROOT, 'index.html')) return false;
   try {
