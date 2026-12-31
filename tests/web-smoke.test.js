@@ -49,3 +49,21 @@ test('navigation has accessible labels and a skip link', () => {
   assert.ok(html.includes('aria-label="Navigasi utama"'));
   assert.ok(html.includes('aria-current="page"'));
 });
+
+test('repository explorer UI and script are included', () => {
+  assert.ok(html.includes('id="browser-repo"'));
+  assert.ok(html.includes('id="branch-list"'));
+  assert.ok(html.includes('id="commit-list"'));
+  assert.ok(html.includes('id="file-preview"'));
+  assert.ok(html.includes('src="web/repo-browser.js"'));
+});
+test('repository browser validates inputs and escapes content through DOM text APIs', () => {
+  const browser = fs.readFileSync('web/repo-browser.js', 'utf8');
+  assert.ok(browser.includes('function validRepository'));
+  assert.ok(browser.includes('function validBranch'));
+  assert.ok(browser.includes('textContent'));
+  assert.ok(browser.includes('/branches?per_page=100'));
+  assert.ok(browser.includes('/commits'));
+  assert.ok(browser.includes('/contents'));
+  assert.ok(browser.includes('file.size > 65536'));
+});
