@@ -85,7 +85,7 @@ export function createDroidOpsServer({ env = process.env, fetchImpl = fetch, ses
       const [owner, name, area, resource, artifactId] = parts;
       if (area === 'actions' && resource === 'artifacts' && (parts.length === 4 || parts.length === 5)) {
         if (!session?.accessToken) return json(res, 401, { error:'Login GitHub diperlukan untuk mengakses artifact.' });
-        if (!validRepoPart(owner || '') || !validRepoPart(name || '') || (parts.length === 5 && (!/^\\d+$/.test(artifactId || '') || !Number.isSafeInteger(Number(artifactId))))) return json(res, 400, { error:'Parameter artifact tidak valid.' });
+        if (!validRepoPart(owner || '') || !validRepoPart(name || '') || (parts.length === 5 && (!/^\d+$/.test(artifactId || '') || !Number.isSafeInteger(Number(artifactId))))) return json(res, 400, { error:'Parameter artifact tidak valid.' });
         if (parts.length === 4) {
           const page = Number(url.searchParams.get('page') || 1);
           if (!Number.isSafeInteger(page) || page < 1 || page > 100) return json(res, 400, { error:'Nomor halaman artifact tidak valid.' });
