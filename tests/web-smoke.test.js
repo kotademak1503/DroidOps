@@ -23,7 +23,7 @@ test('untrusted API text is escaped before rendering', () => {
   assert.ok(js.includes('function escapeHtml'));
   assert.ok(js.includes('escapeHtml(repo.name)'));
   assert.ok(js.includes('escapeHtml(run.name'));
-  assert.ok(js.includes('escapeHtml(artifact.name)'));
+  assert.ok(js.includes("escapeHtml(artifact.name || 'Artifact')"));
 });
 test('responsive layout is present', () => {
   assert.ok(css.includes('@media(max-width:760px)'));
