@@ -26,11 +26,29 @@
       <div class="section-head"><div><div class="eyebrow">LIVE DATA</div><h2>Recent workflow activity</h2></div><button class="secondary" id="refresh">↻ Refresh</button></div>
       <div class="panel"><div class="panel-head"><span>Repository</span><span>Workflow status</span><span>Updated</span></div><div id="activity" class="activity"><div class="empty">Memuat data GitHub…</div></div></div>
     </section>
-    <section id="repositories" class="view hidden" aria-labelledby="page-title"><div class="section-head"><div><div class="eyebrow">SOURCE CONTROL</div><h2>Repositories</h2></div></div><div class="toolbar"><input id="owner" value="kotademak1503" aria-label="GitHub username" autocomplete="username"><button class="primary" id="load-repos">Load repositories</button></div><div id="repo-list" class="repo-grid"><div class="empty">Memuat repository publik…</div></div></section>
+    <section id="repositories" class="view hidden" aria-labelledby="page-title"><div class="section-head"><div><div class="eyebrow">SOURCE CONTROL</div><h2>Repositories</h2></div></div><div class="toolbar"><input id="owner" value="kotademak1503" aria-label="GitHub username" autocomplete="username"><button class="primary" id="load-repos">Load repositories</button></div><div id="repo-list" class="repo-grid"><div class="empty">Memuat repository publik…</div></div>
+    <section class="panel" aria-labelledby="repo-browser-title">
+      <div class="section-head"><div><div class="eyebrow">REPOSITORY EXPLORER</div><h2 id="repo-browser-title">Browse repository</h2></div></div>
+      <div class="toolbar">
+        <input id="browser-repo" value="kotademak1503/DroidOps" aria-label="Repository to browse" placeholder="owner/repository">
+        <input id="browser-branch" aria-label="Branch name" placeholder="Branch (default)">
+        <button class="primary" id="browse-repo">Open repository</button>
+      </div>
+      <div id="repo-browser-status" class="muted" role="status">Pilih repository publik untuk melihat branch, commit, dan file.</div>
+      <div class="repo-browser-grid">
+        <div><h3>Branches</h3><div id="branch-list" class="activity"><div class="empty">Belum dimuat.</div></div></div>
+        <div><h3>Recent commits</h3><div id="commit-list" class="activity"><div class="empty">Belum dimuat.</div></div></div>
+      </div>
+      <div class="section-head"><h3>Files</h3><button class="secondary" id="repo-root">Root</button></div>
+      <div id="file-path" class="repo-meta">/</div>
+      <div id="file-list" class="activity"><div class="empty">Belum dimuat.</div></div>
+      <pre id="file-preview" class="file-preview" aria-label="File preview">Pilih file untuk melihat isinya.</pre>
+    </section>
+  </section>
     <section id="actions" class="view hidden" aria-labelledby="page-title"><div class="eyebrow">CONTINUOUS INTEGRATION</div><h2>Actions & Builds</h2><p class="muted">Pilih repository publik untuk melihat workflow run terbaru.</p><div class="toolbar"><input id="action-repo" placeholder="owner/repository" aria-label="Repository for workflow runs" autocomplete="off"><button class="primary" id="load-actions">View runs</button></div><div id="run-list" class="panel"><div class="empty">Belum ada repository yang dipilih.</div></div></section>
     <section id="artifacts" class="view hidden" aria-labelledby="page-title"><div class="eyebrow">BUILD OUTPUTS</div><h2>Artifacts</h2><p class="muted">Daftar artifact dari workflow publik. Unduhan dapat memerlukan autentikasi GitHub.</p><div class="toolbar"><input id="artifact-repo" placeholder="owner/repository" value="kotademak1503/DroidOps" aria-label="Repository artifacts" autocomplete="off"><button class="primary" id="load-artifacts">Load artifacts</button></div><div id="artifact-list" class="panel"><div class="empty">Memuat artifact…</div></div></section>
     <section id="inspector" class="view hidden" aria-labelledby="page-title"><div class="eyebrow">QUALITY & DIAGNOSTICS</div><h2>Code Inspector</h2><div class="notice">Modul pemeriksaan kode akan ditambahkan pada fase berikutnya. Fondasi web saat ini tidak mengirim source code ke layanan pihak ketiga.</div></section>
     <footer>DroidOps <span>•</span> Web-first development workspace</footer>
   </main>
-</div><script src="web/app.js"></script>
+</div><script src="web/app.js"></script><script src="web/repo-browser.js"></script>
 </body></html>
