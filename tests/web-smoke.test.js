@@ -67,3 +67,19 @@ test('repository browser validates inputs and escapes content through DOM text A
   assert.ok(browser.includes('/contents'));
   assert.ok(browser.includes('file.size > 65536'));
 });
+
+test('Phase 5 workflow details and notification controls are present', () => {
+  assert.ok(html.includes('id="run-detail"'));
+  assert.ok(html.includes('id="notifications-toggle"'));
+  assert.ok(js.includes('function loadRunDetails'));
+  assert.ok(js.includes('/actions/runs/'));
+  assert.ok(js.includes('/jobs?per_page=100'));
+  assert.ok(js.includes('function notifyCompletedRuns'));
+  assert.ok(js.includes('Notification.requestPermission'));
+  assert.ok(js.includes('Buka run dan log lengkap di GitHub'));
+});
+test('workflow details safely escape GitHub-provided job and step text', () => {
+  assert.ok(js.includes('escapeHtml(job.name'));
+  assert.ok(js.includes('escapeHtml(step.name'));
+  assert.ok(js.includes('data-run-id'));
+});
