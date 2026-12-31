@@ -22,3 +22,19 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .repo-browser-grid .activity-row:hover,.panel #file-list .activity-row:hover{background:rgba(255,255,255,.04)}
 .file-preview{white-space:pre-wrap;overflow:auto;max-height:420px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#080d19;color:#dce6f7;font:12px/1.6 ui-monospace,SFMono-Regular,monospace}
 @media(max-width:760px){.repo-browser-grid{grid-template-columns:1fr}.file-preview{max-height:300px}}
+
+/* Phase 5: workflow details and opt-in build notifications */
+.actions-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 18px}
+.workflow-row{grid-template-columns:1.5fr .8fr 1fr auto}
+.run-details{padding:7px 10px;min-height:32px;font-size:11px}
+.run-detail{margin-top:18px;padding:18px}
+.run-detail>.section-head{margin:0 0 12px}
+.run-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+.run-summary>div,.job-card{padding:13px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-width:0}
+.run-summary strong{display:block;margin-top:5px;overflow-wrap:anywhere}
+.job-card{margin:12px 0}
+.job-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.step-list{padding-left:22px;line-height:1.8}
+.step-list li{padding-left:4px}
+.step-list li span:last-child{float:right;margin-left:10px}
+@media(max-width:760px){.workflow-row{grid-template-columns:1fr auto;gap:8px}.workflow-row>span:nth-child(3){display:none}.run-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
