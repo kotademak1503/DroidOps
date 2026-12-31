@@ -118,3 +118,56 @@ test('authenticated repository summary returns only dashboard metadata', async (
     assert.equal('secret_field' in data, false);
   }, { sessions, fetchImpl });
 });
+
+test('artifact listing requires authentication and returns safe metadata only', async () => {
+  const sessions = new Map([['local-session', { accessToken:'server-only-token' }]]);
+  let requested = '';
+  const fetchImpl = async (url, options) => {
+    requested = url;
+    assert.equal(options.headers.authorization, 'Bearer server-only-token');
+    return new Response(JSON.stringify({ total_count:1, artifacts:[{
+      id:123, name:'debug-build', size_in_bytes:2048, expired:false,
+      created_at:'2026-12-30T10:00:00Z', expires_at:'2027-01-29T10:00:00Z',
+      workflow_run:{ id:77, head_branch:'main', head_sha:'abc123' }, archive_download_url:'https://secret.invalid/archive'
+    }] }), { status:200, headers:{ 'content-type':'application/json' } });
+  };
+  await withServer(async (base) => {
+    const anonymous = await fetch(base + '/api/github/repos/acme/private-repo/actions/artifacts');
+    assert.equal(anonymous.status, 401);
+    const response = await fetch(base + '/api/github/repos/acme/private-repo/actions/artifacts', { headers:{ cookie:'droidops.sid=local-session' } });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    const data = await response.json();
+    assert.equal(data.artifacts[0].id, 123);
+    assert.equal(data.artifacts[0].expires_at, '2027-01-29T10:00:00Z');
+    assert.equal('archive_download_url' in data.artifacts[0], false);
+    assert.match(requested, /actions\/artifacts\?per_page=100&page=1$/);
+  }, { sessions, fetchImpl });
+});
+test('artifact download streams ZIP bytes through the authenticated backend only', async () => {
+  const sessions = new Map([['local-session', { accessToken:'server-only-token' }]]);
+  let requested = '';
+  const fetchImpl = async (url, options) => {
+    requested = url;
+    assert.equal(options.headers.authorization, 'Bearer server-only-token');
+    return new Response(new Uint8Array([80,75,3,4,1,2,3]), { status:200, headers:{ 'content-type':'application/zip' } });
+  };
+  await withServer(async (base) => {
+    const anonymous = await fetch(base + '/api/github/repos/acme/private-repo/actions/artifacts/123');
+    assert.equal(anonymous.status, 401);
+    const response = await fetch(base + '/api/github/repos/acme/private-repo/actions/artifacts/123', { headers:{ cookie:'droidops.sid=local-session' } });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-disposition'), /droidops-artifact-123\.zip/);
+    assert.deepEqual(Array.from(new Uint8Array(await response.arrayBuffer())), [80,75,3,4,1,2,3]);
+    assert.match(requested, /actions\/artifacts\/123\/zip$/);
+  }, { sessions, fetchImpl });
+});
+test('artifact download validates artifact ID before calling GitHub', async () => {
+  const sessions = new Map([['local-session', { accessToken:'server-only-token' }]]);
+  await withServer(async (base) => {
+    const response = await fetch(base + '/api/github/repos/acme/private-repo/actions/artifacts/not-a-number', { headers:{ cookie:'droidops.sid=local-session' } });
+    assert.equal(response.status, 400);
+    const unsafe = await fetch(base + '/api/github/repos/acme/private-repo/actions/artifacts/999999999999999999999999', { headers:{ cookie:'droidops.sid=local-session' } });
+    assert.equal(unsafe.status, 400);
+  }, { sessions, fetchImpl: async () => { throw new Error('Must not call GitHub'); } });
+});

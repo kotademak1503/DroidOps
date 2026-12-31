@@ -46,9 +46,10 @@
 - [ ] User-confirmed workflow dispatch through authenticated local backend (deferred; public API cannot securely dispatch)
 
 ## Phase 6 — Artifact management
-- [ ] Artifact listing and metadata
-- [ ] Authorized artifact downloads
-- [ ] Expiration and storage information
+- [x] Artifact listing and metadata (name, workflow run, size, creation date)
+- [x] Authorized artifact downloads streamed through authenticated localhost backend
+- [x] Expiration and storage information (GitHub expiry timestamp and size)
+- [ ] Manual end-to-end artifact download verification with the user's GitHub OAuth App
 
 ## Phase 7 — Code Inspector
 - [ ] Repository file inspection

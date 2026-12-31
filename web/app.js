@@ -103,13 +103,39 @@ async function loadRunDetails(runId) {
 }
 async function loadArtifacts(repo) {
   if (!validRepo(repo)) { setMessage('#artifact-list', 'Masukkan format owner/repository yang valid.'); return; }
-  storage.set('artifactRepo', repo); setMessage('#artifact-list', 'Memuat artifact…');
+  storage.set('artifactRepo', repo);
+  setMessage('#artifact-list', 'Memuat metadata artifact…');
   try {
-    const data = await get(api + '/repos/' + repo + '/actions/artifacts?per_page=30');
+    const sessionResponse = await fetch('/api/session', { credentials:'same-origin' }).catch(() => null);
+    const session = sessionResponse?.ok ? await sessionResponse.json().catch(() => ({ authenticated:false })) : { authenticated:false };
+    let data;
+    if (session.authenticated) {
+      const response = await fetch('/api/github/repos/' + repo.split('/').map(encodeURIComponent).join('/') + '/actions/artifacts', { credentials:'same-origin', headers });
+      if (!response.ok) throw new Error(response.status === 401 ? 'Sesi GitHub berakhir. Login kembali melalui Repository Explorer.' : 'Tidak dapat memuat artifact (' + response.status + ').');
+      data = await response.json();
+    } else {
+      data = await get(api + '/repos/' + repo + '/actions/artifacts?per_page=100');
+    }
     const artifacts = data.artifacts || [];
-    $('#artifact-list').innerHTML = '<div class="panel-head"><span>Artifact</span><span>Ukuran</span><span>Expires</span></div>' + (artifacts.map((artifact) => '<div class="activity-row"><span>' + escapeHtml(artifact.name) + '<br><small class="repo-meta">' + (artifact.expired ? 'Expired' : artifact.workflow_run?.head_branch ? escapeHtml(artifact.workflow_run.head_branch) : 'Workflow artifact') + '</small></span><span class="repo-meta">' + (Number(artifact.size_in_bytes || 0) / 1048576).toFixed(2) + ' MB</span><span class="repo-meta">' + fmt(artifact.expires_at) + '</span></div>').join('') || '<div class="empty">Tidak ada artifact untuk repository ini.</div>');
+    const target = $('#artifact-list');
+    const rows = artifacts.map((artifact) => {
+      const size = (Number(artifact.size_in_bytes || 0) / 1048576).toFixed(2) + ' MB';
+      const expires = artifact.expires_at ? fmt(artifact.expires_at) : 'Tidak diketahui';
+      const created = fmt(artifact.created_at);
+      const expired = Boolean(artifact.expired) || (artifact.expires_at && new Date(artifact.expires_at).getTime() < Date.now());
+      const run = artifact.workflow_run?.id ? 'Run #' + artifact.workflow_run.id : 'Workflow artifact';
+      const branch = artifact.workflow_run?.head_branch || '';
+      const download = session.authenticated && !expired
+        ? '<a class="secondary artifact-download" href="/api/github/repos/' + repo.split('/').map(encodeURIComponent).join('/') + '/actions/artifacts/' + Number(artifact.id) + '">Download ZIP</a>'
+        : '<span class="repo-meta">' + (expired ? 'Expired' : 'Login localhost untuk unduh') + '</span>';
+      return '<div class="artifact-row"><div><strong>' + escapeHtml(artifact.name || 'Artifact') + '</strong><small class="repo-meta">' + escapeHtml(run + (branch ? ' · ' + branch : '')) + '</small></div><span class="repo-meta">' + size + '</span><span class="repo-meta"><small>Dibuat: ' + created + '</small><small>Berakhir: ' + expires + '</small></span><span>' + download + '</span></div>';
+    }).join('');
+    target.innerHTML = '<div class="artifact-table-head"><span>Artifact</span><span>Ukuran</span><span>Retensi</span><span>Aksi</span></div>' +
+      (rows || '<div class="empty">Tidak ada artifact untuk repository ini.</div>') +
+      '<div class="artifact-footer">' + Number(data.total_count ?? artifacts.length) + ' artifact · ' + (session.authenticated ? 'Sesi lokal terautentikasi; unduhan tersedia untuk artifact aktif.' : 'Metadata publik. Login pada localhost untuk mengunduh secara aman.') + '</div>';
   } catch (error) { setMessage('#artifact-list', error.message); }
 }
+
 async function enableNotifications() {
   if (!('Notification' in window)) { $('#notification-status').textContent = 'Browser ini tidak mendukung notifikasi.'; return; }
   if (!window.isSecureContext) { $('#notification-status').textContent = 'Notifikasi perlu HTTPS atau localhost.'; return; }
