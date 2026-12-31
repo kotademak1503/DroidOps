@@ -31,7 +31,11 @@
 - [ ] Verify private repository access end to end
 
 ## Phase 4 — Repository management
-- [ ] Branch, commit, and file browser
+- [x] Public repository branch browser
+- [x] Recent commit list with commit summary and author
+- [x] File and directory browser with safe text preview
+- [x] Input validation, DOM text rendering, and preview size limit
+- [ ] Authenticated private-repository browser via local backend
 - [ ] Repository activity and project dashboard
 
 ## Phase 5 — Actions & build engine
