@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   validate:
-    name: Validate web application
+    name: Validate web application and API
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +23,13 @@ jobs:
           test -s web/styles.css
           test -s web/app.js
           test -s docs/ROADMAP.md
+          test -s server/src/server.mjs
       - name: Check JavaScript syntax
-        run: node --check web/app.js
+        run: |
+          node --check web/app.js
+          node --check server/src/server.mjs
       - name: Run web smoke tests
         run: node --test tests/*.test.js
+      - name: Run backend security tests
+        working-directory: server
+        run: npm test
