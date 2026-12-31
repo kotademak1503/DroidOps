@@ -66,6 +66,8 @@ test('local server serves the dashboard from the same origin', async () => {
     assert.equal(response.status, 200);
     assert.match(response.headers.get('content-type'), /text\/html/);
     assert.match(await response.text(), /DroidOps — Developer Workspace/);
+    const secret = await fetch(base + '/server/.env.example');
+    assert.equal(secret.status, 404);
   });
 });
 test('authenticated repository proxy keeps token server-side and forwards branch data', async () => {
