@@ -7,9 +7,8 @@
 - [x] Public GitHub Actions run status view
 - [x] GitHub Pages deployment workflow
 - [x] Verify Web CI baseline
-- [x] Add GitHub Pages enablement to deployment workflow
 - [x] Add public workflow artifact metadata view
-- [ ] Verify first successful deployment on GitHub Pages
+- [x] Verify successful deployment on GitHub Pages
 
 ## Phase 2 — UI and application structure
 - [x] Accessible navigation, skip link, and keyboard-friendly controls
@@ -20,9 +19,16 @@
 - [ ] Manual browser verification on mobile and desktop
 
 ## Phase 3 — Secure GitHub integration
-- [ ] Backend service and secure OAuth flow
-- [ ] Session management, permission checks, and rate limiting
-- [ ] Private repository support without exposing tokens to the browser
+- [x] Backend service starter and server-side OAuth code exchange
+- [x] OAuth state validation and secure session-cookie flags
+- [x] Authenticated read-only repository proxy
+- [x] Basic request throttling and same-origin logout validation
+- [x] Backend authentication-boundary tests
+- [ ] Persistent shared session store for production
+- [ ] Least-privilege GitHub App authorization
+- [ ] Deploy backend to a separate HTTPS host
+- [ ] Connect frontend login/session UI to backend
+- [ ] Verify private repository access end to end
 
 ## Phase 4 — Repository management
 - [ ] Branch, commit, and file browser
