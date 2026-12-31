@@ -59,3 +59,43 @@ test('logout rejects cross-origin requests', async () => {
     assert.equal(response.status, 403);
   });
 });
+
+test('local server serves the dashboard from the same origin', async () => {
+  await withServer(async (base) => {
+    const response = await fetch(base + '/');
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-type'), /text\/html/);
+    assert.match(await response.text(), /DroidOps — Developer Workspace/);
+  });
+});
+test('authenticated repository proxy keeps token server-side and forwards branch data', async () => {
+  const sessions = new Map([['local-session', { accessToken:'server-only-token', user:{ login:'tester' } }]]);
+  let requested = '';
+  const fetchImpl = async (url, options) => {
+    requested = url;
+    assert.equal(options.headers.authorization, 'Bearer server-only-token');
+    return new Response(JSON.stringify([{ name:'main', commit:{ sha:'abc' } }]), { status:200, headers:{ 'content-type':'application/json' } });
+  };
+  await withServer(async (base) => {
+    const response = await fetch(base + '/api/github/repos/acme/private-repo/branches', { headers:{ cookie:'droidops.sid=local-session' } });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), [{ name:'main', commit:{ sha:'abc' } }]);
+    assert.match(requested, /\/repos\/acme\/private-repo\/branches\?/);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+  }, { sessions, fetchImpl });
+});
+test('private repository proxy rejects path traversal and invalid branch names', async () => {
+  const sessions = new Map([['local-session', { accessToken:'server-only-token' }]]);
+  await withServer(async (base) => {
+    const traversal = await fetch(base + '/api/github/repos/acme/private-repo/contents/%2E%2E/secret', { headers:{ cookie:'droidops.sid=local-session' } });
+    assert.equal(traversal.status, 400);
+    const invalidBranch = await fetch(base + '/api/github/repos/acme/private-repo/commits?sha=bad%20branch', { headers:{ cookie:'droidops.sid=local-session' } });
+    assert.equal(invalidBranch.status, 400);
+  }, { sessions, fetchImpl: async () => { throw new Error('Must not call GitHub'); } });
+});
+test('private repository proxy rejects anonymous requests', async () => {
+  await withServer(async (base) => {
+    const response = await fetch(base + '/api/github/repos/acme/private-repo/branches');
+    assert.equal(response.status, 401);
+  });
+});
