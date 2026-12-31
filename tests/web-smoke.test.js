@@ -102,3 +102,24 @@ test('private repository integration never stores GitHub tokens in browser stora
   assert.equal(/localStorage\.(?:getItem|setItem).*token/i.test(browser), false);
   assert.ok(browser.includes("credentials:'same-origin'"));
 });
+
+test('Phase 6 artifact UI exposes retention metadata and authenticated download flow', () => {
+  const app = fs.readFileSync('web/app.js', 'utf8');
+  assert.ok(html.includes('artifact-security-note'));
+  assert.ok(app.includes('/actions/artifacts'));
+  assert.ok(app.includes('created_at'));
+  assert.ok(app.includes('expires_at'));
+  assert.ok(app.includes('size_in_bytes'));
+  assert.ok(app.includes('data-artifact-id'));
+  assert.ok(app.includes('downloadArtifact'));
+  assert.ok(app.includes('credentials:\'same-origin\''));
+  assert.ok(app.includes('URL.createObjectURL'));
+});
+test('artifact downloads are routed through localhost and never expose GitHub tokens', () => {
+  const app = fs.readFileSync('web/app.js', 'utf8');
+  const server = fs.readFileSync('server/src/server.mjs', 'utf8');
+  assert.ok(app.includes("'/api/github/repos/' + repo.split('/').map(encodeURIComponent).join('/') + '/actions/artifacts/'"));
+  assert.ok(server.includes("authorization:'Bearer ' + session.accessToken"));
+  assert.ok(server.includes("content-disposition"));
+  assert.equal(/localStorage\.(?:getItem|setItem).*accessToken|localStorage\.(?:getItem|setItem).*github.*token/i.test(app), false);
+});
