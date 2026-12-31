@@ -34,7 +34,8 @@
     $('#activity-branches').replaceChildren(el('div','empty','Memuat branch…'));
     $('#activity-commits').replaceChildren(el('div','empty','Memuat commit…'));
     try {
-      const session = await get('/api/session');
+      const sessionResponse = await fetch('/api/session', { credentials:'same-origin' }).catch(() => null);
+      const session = sessionResponse?.ok ? await sessionResponse.json().catch(() => ({ authenticated:false })) : { authenticated:false };
       let metadata, branches, commits;
       if (session.authenticated) {
         const repos = await get('/api/github/repos');
