@@ -101,3 +101,20 @@ test('private repository proxy rejects anonymous requests', async () => {
     assert.equal(response.status, 401);
   });
 });
+
+test('authenticated repository summary returns only dashboard metadata', async () => {
+  const sessions = new Map([['local-session', { accessToken:'server-only-token' }]]);
+  const fetchImpl = async (url, options) => {
+    assert.equal(options.headers.authorization, 'Bearer server-only-token');
+    assert.match(url, /\/repos\/acme\/private-repo$/);
+    return new Response(JSON.stringify({ id:7, name:'private-repo', full_name:'acme/private-repo', private:true, stargazers_count:4, forks_count:2, open_issues_count:1, default_branch:'main', secret_field:'not-forwarded' }), { status:200 });
+  };
+  await withServer(async (base) => {
+    const response = await fetch(base + '/api/github/repos/acme/private-repo', { headers:{ cookie:'droidops.sid=local-session' } });
+    assert.equal(response.status, 200);
+    const data = await response.json();
+    assert.equal(data.private, true);
+    assert.equal(data.stargazers_count, 4);
+    assert.equal('secret_field' in data, false);
+  }, { sessions, fetchImpl });
+});
