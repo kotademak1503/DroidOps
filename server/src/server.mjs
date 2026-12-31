@@ -78,7 +78,7 @@ export function createDroidOpsServer({ env = process.env, fetchImpl = fetch, ses
         return redirect(res, appOrigin, { 'set-cookie':sessionCookie(sid) });
       } catch { return json(res, 502, { error:'Tidak dapat menghubungi GitHub. Coba lagi nanti.' }); }
     }
-    if (req.method === 'GET' && /^\\/api\\/github\\/repos\\/[^/]+\\/[^/]+$/.test(url.pathname)) {
+    if (req.method === 'GET' && url.pathname.startsWith('/api/github/repos/') && url.pathname.slice('/api/github/repos/'.length).split('/').length === 2) {
       if (!session?.accessToken) return json(res, 401, { error:'Autentikasi GitHub diperlukan.' });
       const [owner, name] = url.pathname.slice('/api/github/repos/'.length).split('/').map((part) => { try { return decodeURIComponent(part); } catch { return ''; } });
       if (!validRepoPart(owner || '') || !validRepoPart(name || '')) return json(res, 400, { error:'Repository tidak valid.' });
